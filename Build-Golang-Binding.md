@@ -1,4 +1,8 @@
 In this page I am showing the steps I do to build the Go binding on Mac.
+
+Code can be found [https://github.com/cmisale/flux-sched.git](https://github.com/cmisale/flux-sched.git), in `gobind-dev` branch.
+
+
 ### Disclaimer
 Please keep in mind that there are a few hacks I needed to do in order to make multiple versions of Go coexist and to fix some absolute paths in order to avoid touch stuff from my local disk. For some reason, even if I export Go env variables, `go env` doesn't show up the right ones. So I need to export the correct paths almost every time I need to run a `go` command.  
 We need to find a more elegant way to build the binding. I gave go modules a try, but I had anyway paths messing up with my local disk. Help/Feedback is welcome, of course.
