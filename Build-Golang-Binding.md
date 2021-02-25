@@ -87,3 +87,7 @@ CGO_CFLAGS="-I/usr/src/resource/hlapi/bindings/c -I/usr/include" CGO_LDFLAGS="-L
 ./main
 really nothing  &{}
 ```
+You may also need the `GO111MODULE` environment variable set to `off` to build `main`, e.g. in my (Dan's) container:
+```
+# GO111MODULE=off CGO_CFLAGS="-I/root/flux-sched/resource/hlapi/bindings/c -I/root/flux-install/include" CGO_LDFLAGS="-L/root/flux-sched/resource/hlapi/bindings/c/.libs -lreapi_cli -lstdc++" GOPATH="/root/flux-sched/resource/hlapi/bindings/go" go build -o main.go
+```
