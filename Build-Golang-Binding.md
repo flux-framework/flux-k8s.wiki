@@ -4,8 +4,9 @@ Code can be found [https://github.com/cmisale/flux-sched.git](https://github.com
 
 
 ### Disclaimer
-Please keep in mind that there are a few hacks I needed to do in order to make multiple versions of Go coexist and to fix some absolute paths in order to avoid touch stuff from my local disk. For some reason, even if I export Go env variables, `go env` doesn't show up the right ones. So I need to export the correct paths almost every time I need to run a `go` command.  
-We need to find a more elegant way to build the binding. I gave go modules a try, but I had anyway paths messing up with my local disk. Help/Feedback is welcome, of course.
+Please keep in mind that there are a few hacks I needed to do in order to make multiple versions of Go coexist, and I needed to fix some absolute paths in order to avoid touching stuff on my local disk. 
+For some reason, even if I export Go env variables, `go env` doesn't show up the right ones. So, I need to export the correct paths almost every time I need to run a `go` command.  
+We need to find a more elegant way to build the binding. I gave go modules a try, but paths were anyway messed up. Help/Feedback is welcome, of course.
 
 ## Build Flux-Sched
 First step is to build and run the flux-sched docker container
@@ -27,9 +28,9 @@ You can find information here [https://golang.org/doc/install](https://golang.or
 I extracted the directory in my `flux-sched` home directory.
 
 ### Binding internals
-To build the binding, we need the C binding to be built already as we will use it from Go.
+To build the binding, we need the C binding to be already built, as we will use it from Go.
 
-In `resources/hlapi/bindings/go` there are two files
+In `resources/hlapi/bindings/go` there are a few files
 
 ```
 $ cd resource/hlapi/bindings/go/
@@ -43,8 +44,8 @@ $ tree
         └── reapi_cli_test.go
 ```
 
-The `main.go` is our testing environment. The `fluxcli` folder contains `reapi_cli.go` package, which builds the `fluxcli` binding package that we import in `main.go`. There is also some dummy code for testing.
-It contains the implementation of the same `reapi_cli` function names we find in the `reapi_cli.h`, which are actually called through the access to the `reapi_cli.la` library in `resource/hlapi/bindings/c/.libs`.
+The `main.go` is our development environment. The `fluxcli` folder contains the `reapi_cli.go` file, which is the root for the `fluxcli` package that we can import in `main.go`. There is also some dummy code for testing in `reapi_cli_test.go`.
+The `fluxcli` package contains the implementation of the same `reapi_cli` function names we find in the `reapi_cli.h`, which are actually called in Go by accessing the `reapi_cli.la` library in `resource/hlapi/bindings/c/.libs`.
 
 For example
 ```
@@ -52,7 +53,7 @@ func NewReapiCli() *ReapiCtx {
 	return (*ReapiCtx)(C.reapi_cli_new())
 }
 ```
-with `C.` syntax, we can access the functions defined `reapi_cli` library, as well as creating objects defined in the C library (like `reapi_cli_ctx`) that we can access in Go:
+with `C.` syntax, we can access the functions defined `reapi_cli` library, and we can create objects defined in the library (like `reapi_cli_ctx`) that we can access in Go, as well as C types. For instance, here we create a typedef for an easy access to the `reapi_cli_ctx_t` struct defined in the `reapi_cli` library:
 ```
 type (
 	ReapiCtx C.struct_reapi_cli_ctx_t
@@ -60,9 +61,11 @@ type (
 ```
 
 ### Install the binding
-First we need to build the cli package. Notice that we need to specify the absolute path. I am also using absolute path for the Go binary. This should work fine if you are installing the Go binaries in `flux-sched` home folder.
+First, we need to build the cli package. Notice that we need to specify the absolute path. I am also using absolute path for the Go binary. This should work fine if you are installing the Go binaries in `flux-sched` home folder, otherwise remember to fix the path in the command.
+
+
 Since with this docker container we are mounting a local volume, I am seeing `GOPATH` being messed up and I need to set it by hand.
-To build the package, we need superpowers avoid `failed to initialize build cache at /Users/cmisale/.cache/go-build: mkdir /Users: permission denied` error... local disk stuff
+To build the package, we need superpowers to avoid an `failed to initialize build cache at /Users/cmisale/.cache/go-build: mkdir /Users: permission denied` error... local disk stuff.
 ```
 cd resource/hlapi/bindings/go/src/fluxcli
  
