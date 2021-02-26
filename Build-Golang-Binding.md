@@ -36,12 +36,12 @@ In `resources/hlapi/bindings/go` there are a few files
 $ cd resource/hlapi/bindings/go/
 $ tree
 .
-├── main
-│   └── main.go
 └── src
-    └── fluxcli
-        ├── reapi_cli.go
-        └── reapi_cli_test.go
+    ├── fluxcli
+    │   ├── reapi_cli.go
+    │   └── reapi_cli_test.go
+    └── main
+        └── main.go
 ```
 
 The `main.go` is our development environment. The `fluxcli` folder contains the `reapi_cli.go` file, which is the root for the `fluxcli` package that we can import in `main.go`. There is also some dummy code for testing in `reapi_cli_test.go`.
