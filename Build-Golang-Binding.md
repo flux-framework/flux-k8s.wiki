@@ -1,19 +1,19 @@
-In this page I am showing the steps I do to build the Go binding on Mac.
+In this page I am showing the steps I follow to build the Go binding on Mac.
 
 Code can be found [https://github.com/cmisale/flux-sched.git](https://github.com/cmisale/flux-sched.git), in `gobind-dev` branch.
 
 
 ### Disclaimer
-Please keep in mind that there are a few hacks I needed to do in order to make multiple versions of Go coexist, and I needed to fix some absolute paths in order to avoid touching stuff on my local disk. 
-For some reason, even if I export Go env variables, `go env` doesn't show up the right ones. So, I need to export the correct paths almost every time I need to run a `go` command.  
-We need to find a more elegant way to build the binding. I gave go modules a try, but paths were anyway messed up. Help/Feedback is welcome, of course.
+The steps in this wiki assume you are using the above mentioned fork, as there are changes in the bionic Dockerfile.
+This build process is using GOPATH, but we might want to use go modules in the future.
+We need to find a more elegant way to build the binding, so that it can be integrated in the build process. Help/Feedback is welcome, of course.
 
 ## Build Flux-Sched
-First step is to build and run the flux-sched docker container
+First step is to build and run the flux-sched docker container. Notice that I use `--no-home` flag, as it allows me to avoid updating Go cache files local to my machine.
 
 ```
 cd flux-sched
-./src/test/docker/docker-run-checks.sh -I --   ## this will run a container with all the dependencies, mounting the current folder
+./src/test/docker/docker-run-checks.sh -I --no-home  --   ## this will run a container with all the dependencies, mounting the current folder
 ./autogen
 ./configure
 make 
@@ -21,11 +21,11 @@ make
 
 ## Build the Binding
 
-### Install Golang binaries
-Since I am running on Mac, I need to download the binaries for Linux to be able to build the binding in the container.
-You can find information here [https://golang.org/doc/install](https://golang.org/doc/install).
+### Golang binaries
+Golang is installed as a dependency in the container. The version available for bionic is 1.13, which is a bit old.
+For a newer version, you can find information here [https://golang.org/doc/install](https://golang.org/doc/install).
 
-I extracted the directory in my `flux-sched` home directory.
+Otherwise, you can find Golang binaries and GOPATHs in `$PATH` and `$GOPATH`, respectively.
 
 ### Binding internals
 To build the binding, we need the C binding to be already built, as we will use it from Go.
@@ -61,32 +61,52 @@ type (
 ```
 
 ### Install the binding
-First, we need to build the cli package. Notice that we need to specify the absolute path. I am also using absolute path for the Go binary. This should work fine if you are installing the Go binaries in `flux-sched` home folder, otherwise remember to fix the path in the command.
+First, we need to build the cli package. Notice that we need to specify the absolute path when including `C` binding header files and the libraries. Relative paths don't work.
 
-
-Since with this docker container we are mounting a local volume, I am seeing `GOPATH` being messed up and I need to set it by hand.
-To build the package, we need superpowers to avoid an `failed to initialize build cache at /Users/cmisale/.cache/go-build: mkdir /Users: permission denied` error... local disk stuff.
+Once in the `flux-sched` container, your current working directory should be `usr/src`.
+From there:
 ```
-cd resource/hlapi/bindings/go/src/fluxcli
- 
-sudo CGO_CFLAGS="-I/usr/src/resource/hlapi/bindings/c -I/usr/include" CGO_LDFLAGS="-L/usr/src/resource/hlapi/bindings/c/.libs -lreapi_cli -lstdc++" GOPATH="/usr/src/resource/hlapi/bindings/go" /usr/src/golang/go/bin/go install 
+CGO_CFLAGS="-I/usr/src/resource/hlapi/bindings/c -I/usr/include" CGO_LDFLAGS="-L/usr/src/resource/hlapi/bindings/c/.libs -lreapi_cli -lstdc++" go install fluxcli
+```
 
-## try the test..
-CGO_CFLAGS="-I/usr/src/resource/hlapi/bindings/c -I/usr/include" CGO_LDFLAGS="-L/usr/src/resource/hlapi/bindings/c/.libs -lreapi_cli -lstdc++" GOPATH="/usr/src/resource/hlapi/bindings/go" /usr/src/golang/go/bin/go test
+This will create the `fluxcli` package and install it in the `GOPATH`, which is set to the `go` binding folder. You should see something like that
+```
+cmisale@docker-desktop:/usr/src/resource/hlapi/bindings/go$ echo $GOPATH
+/usr/src/resource/hlapi/bindings/go/
+cmisale@docker-desktop:/usr/src/resource/hlapi/bindings/go$ tree
+.
+├── pkg
+│   └── linux_amd64
+│       └── fluxcli.a
+└── src
+    ├── fluxcli
+    │   ├── reapi_cli.go
+    │   └── reapi_cli_test.go
+    └── main
+        └── main.go
+
+5 directories, 4 files
+```
+
+We can also try the test, to see if it works
+```
+CGO_CFLAGS="-I/usr/src/resource/hlapi/bindings/c -I/usr/include" CGO_LDFLAGS="-L/usr/src/resource/hlapi/bindings/c/.libs -lreapi_cli -lstdc++" go test
 PASS
-ok  	fluxcli	0.007s
+ok  	fluxcli	0.011s
 ```
 
 Let's try out the main program. It is creating a cli context struct and prints it. 
 Again, to build it I need to specify where Flux components are.
 ```
-cd ../../main
+cd ../main
 
-CGO_CFLAGS="-I/usr/src/resource/hlapi/bindings/c -I/usr/include" CGO_LDFLAGS="-L/usr/src/resource/hlapi/bindings/c/.libs -lreapi_cli -lstdc++" GOPATH="/usr/src/resource/hlapi/bindings/go" /usr/src/golang/go/bin/go build -o main
+CGO_CFLAGS="-I/usr/src/resource/hlapi/bindings/c -I/usr/include" CGO_LDFLAGS="-L/usr/src/resource/hlapi/bindings/c/.libs -lreapi_cli -lstdc++" go build
 
 ./main
 really nothing  &{}
 ```
+
+## Troubleshooting
 You may also need the `GO111MODULE` environment variable set to `off` to build `main`, e.g. in my (Dan's) container:
 ```
 # GO111MODULE=off CGO_CFLAGS="-I/root/flux-sched/resource/hlapi/bindings/c -I/root/flux-install/include" CGO_LDFLAGS="-L/root/flux-sched/resource/hlapi/bindings/c/.libs -lreapi_cli -lstdc++" GOPATH="/root/flux-sched/resource/hlapi/bindings/go" go build -o main.go
