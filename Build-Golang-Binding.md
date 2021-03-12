@@ -1,6 +1,7 @@
 In this page I am showing the steps I follow to build the Go binding on Mac.
 
 Code can be found [https://github.com/cmisale/flux-sched.git](https://github.com/cmisale/flux-sched.git), in `gobind-dev` branch.
+Code for `reapi_cli` can be found here: [https://github.com/milroy/flux-sched/tree/gobind-dev](https://github.com/milroy/flux-sched/tree/gobind-dev).
 
 
 ### Disclaimer
