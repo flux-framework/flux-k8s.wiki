@@ -66,7 +66,7 @@ First, we need to build the cli package. Notice that we need to specify the abso
 Once in the `flux-sched` container, your current working directory should be `usr/src`.
 From there:
 ```
-CGO_CFLAGS="-I/usr/src/resource/hlapi/bindings/c -I/usr/include" CGO_LDFLAGS="-L/usr/src/resource/hlapi/bindings/c/.libs -lreapi_cli -lstdc++" go install fluxcli
+CGO_CFLAGS="-I/usr/src/resource/hlapi/bindings/c -I/usr/include" CGO_LDFLAGS="-L/usr/src/resource/hlapi/bindings/c/.libs -lreapi_cli -L/usr/lib -L/usr/src/resource/.libs -lresource -lstdc++ -lczmq -ljansson -lhwloc -lboost_system -lflux-hostlist -lboost_graph -lyaml-cpp" GOPATH="/usr/src/resource/hlapi/bindings/go" go install fluxcli
 ```
 
 This will create the `fluxcli` package and install it in the `GOPATH`, which is set to the `go` binding folder. You should see something like that
@@ -90,7 +90,7 @@ cmisale@docker-desktop:/usr/src/resource/hlapi/bindings/go$ tree
 
 We can also try the test, to see if it works
 ```
-CGO_CFLAGS="-I/usr/src/resource/hlapi/bindings/c -I/usr/include" CGO_LDFLAGS="-L/usr/src/resource/hlapi/bindings/c/.libs -lreapi_cli -lstdc++" go test
+CGO_CFLAGS="-I/usr/src/resource/hlapi/bindings/c -I/usr/include" CGO_LDFLAGS="-L/usr/src/resource/hlapi/bindings/c/.libs -lreapi_cli -L/usr/lib -L/usr/src/resource/.libs -lresource -lstdc++ -lczmq -ljansson -lhwloc -lboost_system -lflux-hostlist -lboost_graph -lyaml-cpp" GOPATH="/usr/src/resource/hlapi/bindings/go" go test
 PASS
 ok  	fluxcli	0.011s
 ```
@@ -100,7 +100,7 @@ Again, to build it I need to specify where Flux components are.
 ```
 cd ../main
 
-CGO_CFLAGS="-I/usr/src/resource/hlapi/bindings/c -I/usr/include" CGO_LDFLAGS="-L/usr/src/resource/hlapi/bindings/c/.libs -lreapi_cli -lstdc++" go build
+CGO_CFLAGS="-I/usr/src/resource/hlapi/bindings/c -I/usr/include" CGO_LDFLAGS="-L/usr/src/resource/hlapi/bindings/c/.libs -lreapi_cli -L/usr/lib -L/usr/src/resource/.libs -lresource -lstdc++ -lczmq -ljansson -lhwloc -lboost_system -lflux-hostlist -lboost_graph -lyaml-cpp" GOPATH="/usr/src/resource/hlapi/bindings/go" go build
 
 ./main
 really nothing  &{}
