@@ -103,8 +103,8 @@ cd ../main
 
 CGO_CFLAGS="-I/usr/src/resource/hlapi/bindings/c -I/usr/include" CGO_LDFLAGS="-L/usr/src/resource/hlapi/bindings/c/.libs -lreapi_cli -L/usr/lib -L/usr/src/resource/.libs -lresource -lstdc++ -lczmq -ljansson -lhwloc -lboost_system -lflux-hostlist -lboost_graph -lyaml-cpp" GOPATH="/usr/src/resource/hlapi/bindings/go" go build
 
-./main
-really nothing  &{}
+./main --jgf=/usr/src/t/data/resource/jgfs/tiny.json --jobspec=/usr/src/t/data/resource/jobspecs/basics/test001.yaml
+
 ```
 
 ## Troubleshooting
